@@ -839,9 +839,34 @@
     .featured-soap-cta{display:inline-block;background:var(--berry);color:#fff;padding:14px 28px;border-radius:999px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:.5px}
     @media(max-width:700px){.featured-soap-layout{grid-template-columns:1fr;gap:24px}.featured-soap{padding:48px 0}}
   </style>
+<style>
+#ss-holiday-gift[hidden]{display:none!important}
+#ss-holiday-gift{box-sizing:border-box;width:100%;margin:0;padding:15px 16px 16px;text-align:center;background:linear-gradient(115deg,#70152e,#932343 52%,#70152e);color:#fff9ef;border-bottom:2px solid #dfbf86;font-family:'Cormorant Garamond',Georgia,serif;line-height:1.3;overflow-wrap:break-word}
+#ss-holiday-gift .ss-holiday-kicker{display:block;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#f7dbac;margin-bottom:5px}
+#ss-holiday-gift .ss-holiday-headline{display:block;font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3vw,30px);font-weight:700;line-height:1.25;color:#fff9ef}
+#ss-holiday-gift .ss-holiday-details{display:block;font-size:clamp(17px,2vw,21px);font-weight:600;margin-top:4px}
+#ss-holiday-gift .ss-holiday-dates{display:block;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#fff3de;margin-top:6px}
+@media(max-width:480px){#ss-holiday-gift{padding:12px 12px 13px}#ss-holiday-gift .ss-holiday-kicker{letter-spacing:1.1px}}
+</style>
 </head>
 
 <body>
+<aside id="ss-holiday-gift" aria-label="Christmas gift with purchase" hidden>
+  <span class="ss-holiday-kicker">A Christmas Gift With Every Order</span>
+  <strong class="ss-holiday-headline">FREE Cranberry Cheesecake Lip Seal</strong>
+  <span class="ss-holiday-details">Plus a few surprise product samples!</span>
+  <span class="ss-holiday-dates">Now through December 25 &bull; No minimum purchase &bull; No promo code needed</span>
+</aside>
+<script>
+(function(){
+  var banner=document.getElementById('ss-holiday-gift');
+  var expiry=Date.parse('2026-12-26T00:00:00-05:00');
+  function refresh(){banner.hidden=Date.now()>=expiry;}
+  refresh();
+  if(!banner.hidden){var timer=setInterval(function(){refresh();if(banner.hidden)clearInterval(timer);},60000);}
+})();
+</script>
+
 
   <section class="hero">
     <div class="logo-area">
