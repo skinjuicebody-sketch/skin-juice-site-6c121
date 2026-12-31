@@ -1,6 +1,6 @@
 // Redeploy checkout function to load the production Stripe credential updated on 2026-10-26.
 const hairScents=["Fresh Cotton","Velvet Cherry","Honey Silk","Cucumber Dew","Glacier Mint","Island Breeze"];
-const featuredPrices={"SS-HAIR-3":{"name":"HairSessed Conditioning Shampoo Bars – Set of 3","cents":1995},"SS-CHERRY-BRULEE-3":{"name":"Cherry Crème Brûlée Set of Three Full-Size Goat Milk Soap Bars","cents":1575},"SS-MAHOGANY-TRIO":{"name":"Mahogany Teakwood Body Care Trio","cents":1895},"SS-BODYWASH-16":{"name":"SkinSessed 16 oz Deep Hydration Body Wash","cents":1595},"SS-RASPBERRY-4":{"name":"Raspberry Mimosa Set of Four Full-Size Goat Milk Soap Bars","cents":1995}};
+const featuredPrices={"SS-HAIR-3":{"name":"HairSessed Conditioning Shampoo Bars – Set of 3","cents":1995},"SS-MAHOGANY-TRIO":{"name":"Mahogany Teakwood Body Care Trio","cents":1895},"SS-BODYWASH-16":{"name":"SkinSessed 16 oz Deep Hydration Body Wash","cents":1595},"SS-RASPBERRY-4":{"name":"Raspberry Mimosa Set of Four Full-Size Goat Milk Soap Bars","cents":1995}};
 const lipSealFlavors=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla","Chocolate Truffle","Frosted Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
 const prices={
 "SS-SCRUB-7":"price_1UEK4YQjUAwLUc01EP59yvqx",
@@ -42,6 +42,7 @@ export default async function handler(req){
    if(!item||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>20)throw Error("Invalid quantity.");
    total+=item.quantity;if(total>30)throw Error("Maximum 30 items per order.");
    const sku=String(item.sku||"");
+   if(sku==="SS-CHERRY-BRULEE-3")throw Error("This sold-out product is no longer available.");
    const giftBoxQuantity=item.giftBoxQuantity===undefined?0:item.giftBoxQuantity;
    if(!Number.isInteger(giftBoxQuantity)||giftBoxQuantity<0||giftBoxQuantity>item.quantity||(giftBoxQuantity>0&&sku!=="SS-GIFT-COMPLETE"))throw Error("Invalid luxury gift box quantity.");
    giftBoxes+=giftBoxQuantity;
