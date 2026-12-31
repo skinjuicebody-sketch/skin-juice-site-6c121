@@ -16,6 +16,7 @@ const directCheckoutLinks={
 };
 // Cart must initialize independently; checkout errors are shown only when purchasing.
 const catalog=[
+["SS-HAIR-3","HairSessed Conditioning Shampoo Bars – Set of 3",1995,"hairsessed-conditioning-shampoo-bars",3],
 ["SS-MAHOGANY-TRIO","Mahogany Teakwood Body Care Trio",1895,"mahogany-teakwood-trio",0],
 ["SS-SCRUB-7","7 oz Foaming Body Scrub",1199,"foaming-body-scrub-7oz",1],
 ["SS-SCRUB-11","11 oz Foaming Body Scrub",1699,"foaming-body-scrub-11oz",1],
@@ -38,7 +39,8 @@ const lipSealFlavors=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Bl
 const bodyWashScents=["Banana Pudding","Birthday Cake","Blueberry Pound Cake","Cherry Vanilla Swirl","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Oatmeal Milk & Honey","Orange Chiffon Cake","Peaches & Cream","Raspberry Mimosa"];
 const giftSetScents=["Cucumber Melon","Oatmeal Milk & Honey","Peaches & Cream","Blueberry Pound Cake"];
 const soapSamplerScents=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Candy Cane","Caramel Nut Muffin","Cherry Vanilla Swirl","Chocolate Cream Truffle","Cinnamon Apples","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Grape Soda","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Oatmeal Milk and Honey","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
-const optionsFor=p=>p.sku==="SS-SOAP-5"?soapSamplerScents:p.sku==="SS-LIPSEAL-6"?lipSealFlavors:p.sku==="SS-BODYWASH-16"?bodyWashScents:p.sku==="SS-GIFT-COMPLETE"?giftSetScents:scents;
+const hairScents=["Fresh Cotton","Velvet Cherry","Honey Silk","Cucumber Dew","Glacier Mint","Island Breeze"];
+const optionsFor=p=>p.sku==="SS-HAIR-3"?hairScents:p.sku==="SS-SOAP-5"?soapSamplerScents:p.sku==="SS-LIPSEAL-6"?lipSealFlavors:p.sku==="SS-BODYWASH-16"?bodyWashScents:p.sku==="SS-GIFT-COMPLETE"?giftSetScents:scents;
 const money=n=>"$"+(n/100).toFixed(2);
 const giftBoxCents=700;
 const giftBoxCount=item=>item.sku==="SS-GIFT-COMPLETE"&&Number.isInteger(item.giftBoxQuantity)?Math.max(0,Math.min(item.quantity,item.giftBoxQuantity)):0;
@@ -83,7 +85,22 @@ const box=document.createElement("div");box.className="ss-cart-box";panel.append
 const launch=document.createElement("button");launch.className="ss-cart-launch";launch.type="button";document.body.append(launch);
 launch.onclick=()=>{panel.classList.add("open");render()};panel.onclick=e=>{if(e.target===panel)panel.classList.remove("open")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")panel.classList.remove("open")});
-function add(product){const requestedGiftBox=product.sku==="SS-GIFT-COMPLETE"&&document.querySelector("#gift-packaging")?.value==="luxury"?1:0;const bw=product.sku==="SS-BODYWASH-16";const selected=bw?document.querySelector("#body-wash-scent")?.value||"":"";if(bw&&!selected){const note=document.querySelector("#body-wash-feedback");if(note)note.textContent="Please choose a scent before adding to your cart.";document.querySelector("#body-wash-scent")?.focus();return}const current=cart.find(x=>x.sku===product.sku&&(!bw||x.scents?.[0]===selected));if(current){if(current.quantity<20){const previousBoxes=giftBoxCount(current);current.quantity++;if(product.sku==="SS-GIFT-COMPLETE")current.giftBoxQuantity=previousBoxes+requestedGiftBox}}else{cart.push({sku:product.sku,quantity:1,scents:bw?[selected]:Array(product.choices).fill(""),...(product.sku==="SS-GIFT-COMPLETE"?{giftBoxQuantity:requestedGiftBox}:{})})}save();panel.classList.add("open")}
+function add(product){
+if(product.sku==="SS-HAIR-3"){
+ const selectors=Array.from(document.querySelectorAll("[data-hair-scent]"));
+ const selected=selectors.map(s=>s.value);
+ const feedback=document.querySelector("#hair-feedback");
+ if(selectors.length!==3||selected.some(v=>!hairScents.includes(v))){
+  if(feedback)feedback.textContent="Please choose a scent for each of your three shampoo bars.";
+  selectors.find(s=>!hairScents.includes(s.value))?.focus();return;
+ }
+ if(feedback)feedback.textContent="";
+ const current=cart.find(x=>x.sku===product.sku&&JSON.stringify(x.scents)===JSON.stringify(selected));
+ if(current){if(current.quantity<20)current.quantity++}
+ else cart.push({sku:product.sku,quantity:1,scents:selected});
+ save();panel.classList.add("open");return;
+}
+const requestedGiftBox=product.sku==="SS-GIFT-COMPLETE"&&document.querySelector("#gift-packaging")?.value==="luxury"?1:0;const bw=product.sku==="SS-BODYWASH-16";const selected=bw?document.querySelector("#body-wash-scent")?.value||"":"";if(bw&&!selected){const note=document.querySelector("#body-wash-feedback");if(note)note.textContent="Please choose a scent before adding to your cart.";document.querySelector("#body-wash-scent")?.focus();return}const current=cart.find(x=>x.sku===product.sku&&(!bw||x.scents?.[0]===selected));if(current){if(current.quantity<20){const previousBoxes=giftBoxCount(current);current.quantity++;if(product.sku==="SS-GIFT-COMPLETE")current.giftBoxQuantity=previousBoxes+requestedGiftBox}}else{cart.push({sku:product.sku,quantity:1,scents:bw?[selected]:Array(product.choices).fill(""),...(product.sku==="SS-GIFT-COMPLETE"?{giftBoxQuantity:requestedGiftBox}:{})})}save();panel.classList.add("open")}
 // Explicit product buttons do not rely on replacing a navigation link.
 document.addEventListener("click",event=>{
   const button=event.target.closest?.("[data-ss-cart-sku]");
@@ -111,8 +128,8 @@ if(item.sku==="SS-GIFT-COMPLETE"){
  select.value=String(giftBoxCount(item));select.onchange=()=>{item.giftBoxQuantity=Number(select.value);save()};packaging.append(select);wrap.append(packaging);
  const note=document.createElement("p");note.className="ss-cart-muted";note.textContent="Elegant black gift box finished with ribbon. Optional $7.00 per gift set.";wrap.append(note);
 }
-if(p.choices){const note=document.createElement("p");note.className="ss-cart-muted";note.textContent=p.choices===1?"Choose a scent for this product:":"Choose "+p.choices+" scents (one per included item):";wrap.append(note);
-if(!Array.isArray(item.scents))item.scents=[];for(let j=0;j<p.choices;j++){const sel=document.createElement("select");sel.setAttribute("aria-label",(p.sku==="SS-LIPSEAL-6"?"Lip Seal ":"Scent ")+(j+1)+" for "+p.name);const placeholder=document.createElement("option");placeholder.textContent=(p.sku==="SS-LIPSEAL-6"?"Select Lip Seal flavor ":"Select scent ")+(j+1);placeholder.value="";sel.append(placeholder);optionsFor(p).forEach(name=>{const opt=document.createElement("option");opt.value=name;opt.textContent=name;sel.append(opt)});if(!optionsFor(p).includes(item.scents[j]))item.scents[j]="";sel.value=item.scents[j]||"";sel.onchange=()=>{item.scents[j]=sel.value;localStorage.setItem(storage,JSON.stringify(cart))};wrap.append(sel)}}
+if(p.choices){const note=document.createElement("p");note.className="ss-cart-muted";note.textContent=p.sku==="SS-HAIR-3"?"Choose one scent for each shampoo bar (each set has the same three choices):":p.choices===1?"Choose a scent for this product:":"Choose "+p.choices+" scents (one per included item):";wrap.append(note);
+if(!Array.isArray(item.scents))item.scents=[];for(let j=0;j<p.choices;j++){const sel=document.createElement("select");sel.setAttribute("aria-label",(p.sku==="SS-HAIR-3"?"Shampoo Bar ":p.sku==="SS-LIPSEAL-6"?"Lip Seal ":"Scent ")+(j+1)+" for "+p.name);const placeholder=document.createElement("option");placeholder.textContent=(p.sku==="SS-HAIR-3"?"Select shampoo bar scent ":p.sku==="SS-LIPSEAL-6"?"Select Lip Seal flavor ":"Select scent ")+(j+1);placeholder.value="";sel.append(placeholder);optionsFor(p).forEach(name=>{const opt=document.createElement("option");opt.value=name;opt.textContent=name;sel.append(opt)});if(!optionsFor(p).includes(item.scents[j]))item.scents[j]="";sel.value=item.scents[j]||"";sel.onchange=()=>{item.scents[j]=sel.value;localStorage.setItem(storage,JSON.stringify(cart))};wrap.append(sel)}}
 box.append(wrap)
 });
 const total=document.createElement("h2");total.textContent="Subtotal: "+money(cart.reduce((n,x)=>n+itemCents(x),0));box.append(total);
@@ -146,7 +163,7 @@ if(featured){const product=catalog.find(p=>p.sku==="SS-MAHOGANY-TRIO");const add
 document.querySelectorAll(".ss-home-sampler-add").forEach(button=>{const product=catalog.find(p=>p.sku===button.dataset.cartSku);if(product)button.addEventListener("click",()=>add(product))});
 document.querySelectorAll(".ss-featured-add").forEach(button=>{const product=catalog.find(p=>p.sku===button.dataset.cartSku);if(product)button.addEventListener("click",()=>add(product))});
 const isShop=location.pathname.endsWith("/shop.html");
-if(isShop){document.querySelectorAll("article.card").forEach(card=>{const link=card.querySelector('a[href*="products/"]');if(!link)return;const slug=(link.getAttribute("href").split("/").pop()||"").replace(/\.html$/,"");const p=catalog.find(x=>x.slug===slug);if(!p||p.sku==="SS-BODYWASH-16")return;const button=card.querySelector("a.btn.primary");if(!button)return;const b=document.createElement("button");b.type="button";b.className=button.className+" ss-cart-add";b.textContent="Add to Cart";b.onclick=()=>add(p);button.replaceWith(b)})}
+if(isShop){document.querySelectorAll("article.card").forEach(card=>{const link=card.querySelector('a[href*="products/"]');if(!link)return;const slug=(link.getAttribute("href").split("/").pop()||"").replace(/\.html$/,"");const p=catalog.find(x=>x.slug===slug);if(!p||p.sku==="SS-BODYWASH-16"||p.sku==="SS-HAIR-3")return;const button=card.querySelector("a.btn.primary");if(!button)return;const b=document.createElement("button");b.type="button";b.className=button.className+" ss-cart-add";b.textContent="Add to Cart";b.onclick=()=>add(p);button.replaceWith(b)})}
 else {const slug=(location.pathname.split("/").pop()||"").replace(/\.html$/,"");const p=catalog.find(x=>x.slug===slug);if(p){const button=document.querySelector(".product-copy a.btn.primary");if(button){const b=document.createElement("button");b.type="button";b.className=button.className+" ss-cart-add";b.textContent="Add to Cart";b.onclick=()=>add(p);button.replaceWith(b)}}}
 render();
 })();

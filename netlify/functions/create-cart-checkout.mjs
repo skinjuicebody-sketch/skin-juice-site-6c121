@@ -1,5 +1,6 @@
 // Redeploy checkout function to load the production Stripe credential updated on 2026-10-26.
-const featuredPrices={"SS-CHERRY-BRULEE-3":{"name":"Cherry Crème Brûlée Set of Three Full-Size Goat Milk Soap Bars","cents":1575},"SS-MAHOGANY-TRIO":{"name":"Mahogany Teakwood Body Care Trio","cents":1895},"SS-BODYWASH-16":{"name":"SkinSessed 16 oz Deep Hydration Body Wash","cents":1595},"SS-RASPBERRY-4":{"name":"Raspberry Mimosa Set of Four Full-Size Goat Milk Soap Bars","cents":1995}};
+const hairScents=["Fresh Cotton","Velvet Cherry","Honey Silk","Cucumber Dew","Glacier Mint","Island Breeze"];
+const featuredPrices={"SS-HAIR-3":{"name":"HairSessed Conditioning Shampoo Bars – Set of 3","cents":1995},"SS-CHERRY-BRULEE-3":{"name":"Cherry Crème Brûlée Set of Three Full-Size Goat Milk Soap Bars","cents":1575},"SS-MAHOGANY-TRIO":{"name":"Mahogany Teakwood Body Care Trio","cents":1895},"SS-BODYWASH-16":{"name":"SkinSessed 16 oz Deep Hydration Body Wash","cents":1595},"SS-RASPBERRY-4":{"name":"Raspberry Mimosa Set of Four Full-Size Goat Milk Soap Bars","cents":1995}};
 const lipSealFlavors=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla","Chocolate Truffle","Frosted Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
 const prices={
 "SS-SCRUB-7":"price_1UEK4YQjUAwLUc01EP59yvqx",
@@ -55,6 +56,7 @@ export default async function handler(req){
    params.append(`line_items[${i}][quantity]`,String(item.quantity));
    const choices=Array.isArray(item.scents)?item.scents:[];
    if(choices.length>12||choices.some(v=>typeof v!=="string"||v.length>80))throw Error("Invalid scent selections.");
+   if(sku==="SS-HAIR-3"&&(choices.length!==3||choices.some(v=>!hairScents.includes(v))))throw Error("Choose three approved HairSessed shampoo bar scents before checkout.");
    if(sku==="SS-LIPSEAL-6"&&(choices.length!==6||choices.some(v=>!lipSealFlavors.includes(v))))throw Error("Choose six approved Lip Seal flavors before checkout.");
    if(sku==="SS-GIFT-COMPLETE"&&choices.some(v=>/cranberry/i.test(v)))throw Error("Choose an available gift set scent before checkout.");
    if(sku==="SS-BODYWASH-16"&&(choices.length!==1||!["Banana Pudding","Birthday Cake","Blueberry Pound Cake","Cherry Vanilla Swirl","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Oatmeal Milk & Honey","Orange Chiffon Cake","Peaches & Cream","Raspberry Mimosa"].includes(choices[0])))throw Error("Choose an available body wash fragrance before checkout.");
