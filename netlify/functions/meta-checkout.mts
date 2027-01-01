@@ -10,10 +10,11 @@ const PRICE_MAP: Record<string, string> = {
   'SS-SOAP-3': 'price_1UEK4sQjUAwLUc01Eelqf3Zc',
   'SS-SOAP-5': 'price_1UEK4sQjUAwLUc01Eelqf3Zc',
   'SS-LIPSEAL-6': 'price_1UKUv8QjUAwLUc01lm2mI0Az',
-  'SS-BLISS-4': 'price_1UEK4yQjUAwLUc01Ehl0m6v4',
   'SS-FIRM-6': 'price_1UEK54QjUAwLUc01ImpK8t09',
   'SS-FIRM-10': 'price_1UEK5AQjUAwLUc01x88cg4AN',
 };
+
+const DYNAMIC_PRICES: Record<string, {name:string;cents:number}> = {"SS-SCRUB-7":{"name":"7 oz Foaming Body Scrub","cents":1399},"SS-BALM-1":{"name":"1 oz Dessert Balm Glide Stick","cents":1095},"SS-GIFT-COMPLETE":{"name":"Complete SkinSessed Gift Set","cents":3995},"SS-SOAP-5":{"name":"5 Goat Milk Soap Sampler Bars","cents":1595},"SS-LIPSEAL-6":{"name":"6 Lip Seals Lip Balm Collection","cents":1525},"SS-SOAP-3":{"name":"5 Goat Milk Soap Sampler Bars","cents":1595}};
 
 const PRODUCT_NAMES: Record<string, string> = {
   'SS-SCRUB-7': '7 oz Foaming Body Scrub',
@@ -24,13 +25,12 @@ const PRODUCT_NAMES: Record<string, string> = {
   'SS-GIFT-COMPLETE': 'Complete SkinSessed Gift Set',
   'SS-SOAP-3': '5 Palm-Size Goat Milk Soap Bars',
   'SS-SOAP-5': '5 Palm-Size Goat Milk Soap Bars',
-  'SS-BLISS-4': '4 Sculpted Bliss Massage Bars',
   'SS-LIPSEAL-6': '6 Lip Seals Lip Balm Collection',
 };
 
 const SCENTED_IDS = new Set([
   'SS-SCRUB-7', 'SS-SCRUB-11', 'SS-SECOND-6', 'SS-SECOND-10', 'SS-BALM-1',
-  'SS-GIFT-COMPLETE', 'SS-SOAP-3', 'SS-SOAP-5', 'SS-BLISS-4', 'SS-LIPSEAL-6',
+  'SS-GIFT-COMPLETE', 'SS-SOAP-3', 'SS-SOAP-5', 'SS-LIPSEAL-6',
 ]);
 
 const SCENT_OPTIONS = [
@@ -56,7 +56,10 @@ const SCENT_OPTIONS = [
 
 const LIP_SEAL_FLAVORS = ["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla","Chocolate Truffle","Frosted Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
 function optionsForSlot(id: string, slot: number): string[] {
-  return id === "SS-LIPSEAL-6" || (id === "SS-GIFT-COMPLETE" && slot === 5) ? LIP_SEAL_FLAVORS : SCENT_OPTIONS;
+  if(id === "SS-GIFT-COMPLETE")return ["Cucumber Melon","Oatmeal Milk & Honey","Peaches & Cream","Blueberry Pound Cake","Cherry Vanilla Swirl"];
+  if(id === "SS-SOAP-3"||id==="SS-SOAP-5")return ["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Candy Cane","Caramel Nut Muffin","Cherry Vanilla Swirl","Chocolate Cream Truffle","Cinnamon Apples","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Grape Soda","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Oatmeal Milk and Honey","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
+  if(id === "SS-SECOND-6")return ["Unscented",...SCENT_OPTIONS];
+  return id === "SS-LIPSEAL-6" ? LIP_SEAL_FLAVORS : SCENT_OPTIONS;
 }
 
 type CartItem = { id: string; qty: number };
@@ -72,20 +75,19 @@ function parseProducts(raw: string): CartItem[] {
 }
 
 function getScentCount(id: string): number {
-  if (id === 'SS-GIFT-COMPLETE') return 5;
+  if (id === 'SS-GIFT-COMPLETE') return 1;
   if (id === 'SS-SOAP-3') return 5;
   if (id === 'SS-SOAP-5') return 5;
-  if (id === 'SS-BLISS-4') return 4;
   if (id === 'SS-LIPSEAL-6') return 6;
   return 1;
 }
 
 function getScentSlotLabels(id: string): string[] {
   if (id === 'SS-GIFT-COMPLETE') {
-    return ['Body Scrub', 'Second Skin Moisturizer', 'Soap Bar 1', 'Soap Bar 2', 'Lip Seal'];
+    return ['Gift Set Scent'];
   }
   if (id === 'SS-LIPSEAL-6') return Array.from({ length: 6 }, (_, index) => 'Lip Seal ' + (index + 1));
-  if (id === 'SS-SOAP-3' || id === 'SS-SOAP-5' || id === 'SS-BLISS-4') {
+  if (id === 'SS-SOAP-3' || id === 'SS-SOAP-5') {
     return Array.from({ length: getScentCount(id) }, (_, index) => 'Bar ' + (index + 1));
   }
   return [];
@@ -197,7 +199,12 @@ async function createCheckoutSession(rawProducts: string, items: CartItem[], sce
   body.set('metadata[meta_products]', rawProducts.slice(0, 500));
 
   items.forEach((item, index) => {
-    body.set('line_items[' + index + '][price]', PRICE_MAP[item.id]);
+    const dynamic = DYNAMIC_PRICES[item.id];
+    if (dynamic) {
+      body.set('line_items[' + index + '][price_data][currency]', 'usd');
+      body.set('line_items[' + index + '][price_data][unit_amount]', String(dynamic.cents));
+      body.set('line_items[' + index + '][price_data][product_data][name]', dynamic.name);
+    } else body.set('line_items[' + index + '][price]', PRICE_MAP[item.id]);
     body.set('line_items[' + index + '][quantity]', String(item.qty));
   });
 

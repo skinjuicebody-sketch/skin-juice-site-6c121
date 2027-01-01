@@ -2,50 +2,47 @@
 "use strict";
 const checkoutEndpoint="https://skinsessed-public-checkout.netlify.app/.netlify/functions/create-cart-checkout";
 const directCheckoutLinks={
-"SS-SCRUB-7":"https://buy.stripe.com/9B6aEZ5PP3Iu5xCfRH6sw00",
 "SS-SCRUB-11":"https://buy.stripe.com/00wbJ36TTfrc6BGeND6sw01",
 "SS-SECOND-6":"https://buy.stripe.com/dRmeVf4LLgvg1hmdJz6sw02",
 "SS-SECOND-10":"https://buy.stripe.com/4gM7sN7XX7YKgcgcFv6sw07",
 "SS-LIQSAT-2":"https://buy.stripe.com/4gMdRb5PP7YKf8c34V6sw08",
-"SS-BALM-1":"https://buy.stripe.com/7sYdRb4LL5QC4tyfRH6sw09",
-"SS-GIFT-COMPLETE":"https://buy.stripe.com/7sY00l0vv7YK4ty48Z6sw0a",
-"SS-BLISS-4":"https://buy.stripe.com/8x26oJ4LLdj42lq8pf6sw04",
 "SS-FIRM-6":"https://buy.stripe.com/14AcN70vvdj4bW048Z6sw05",
 "SS-FIRM-10":"https://buy.stripe.com/7sY00l4LL1Am9NS0WN6sw06",
-"SS-SOAP-5":"https://buy.stripe.com/7sYbJ37XXgvggcg5d36sw03",
 };
 // Cart must initialize independently; checkout errors are shown only when purchasing.
 const catalog=[
+["SS-BODYWASH-3","Deep Hydration Body Wash – Set of 3",1495,"deep-hydration-body-wash-3-pack",3],
+["SS-BODYWASH-5","Deep Hydration Body Wash Travel Sampler – Set of 5",1875,"deep-hydration-body-wash-5-pack",5],
+["SS-SCRUB-3","Foaming Body Scrub Sampler – Set of 3",2995,"foaming-body-scrub-3-pack",3],
 ["SS-HAIR-3","HairSessed Conditioning Shampoo Bars – Set of 3",1995,"hairsessed-conditioning-shampoo-bars",3],
 ["SS-MAHOGANY-TRIO","Mahogany Teakwood Body Care Trio",1895,"mahogany-teakwood-trio",0],
-["SS-SCRUB-7","7 oz Foaming Body Scrub",1199,"foaming-body-scrub-7oz",1],
+["SS-SCRUB-7","7 oz Foaming Body Scrub",1399,"foaming-body-scrub-7oz",1],
 ["SS-SCRUB-11","11 oz Foaming Body Scrub",1699,"foaming-body-scrub-11oz",1],
 ["SS-SECOND-6","6 oz Second Skin Moisturizer",1399,"second-skin-moisturizer-6oz",1],
 ["SS-SECOND-10","10 oz Second Skin Moisturizer",1899,"second-skin-moisturizer-10oz",1],
 ["SS-LIQSAT-2","2 oz Liquid Satin Face Primer",1899,"liquid-satin-2oz",0],
-["SS-BALM-1","1 oz Dessert Balm Glide Stick",1099,"dessert-balm-glide-stick-1oz",1],
-["SS-GIFT-COMPLETE","Complete SkinSessed Gift Set",3800,"complete-skinsessed-gift-set",1],
-["SS-SOAP-5","5 Palm-Size Goat Milk Soap Bars",1599,"goat-milk-soap-3-bar-set",5],
-["SS-RASPBERRY-4","Raspberry Mimosa Set of Four Full-Size Goat Milk Soap Bars",1995,"raspberry-mimosa-4-bars",0],
-["SS-BLISS-4","4 Sculpted Bliss Massage Bars",1599,"sculpted-bliss-4-pack",4],
+["SS-BALM-1","1 oz Dessert Balm Glide Stick",1095,"dessert-balm-glide-stick-1oz",1],
+["SS-GIFT-COMPLETE","Complete SkinSessed Gift Set",3995,"complete-skinsessed-gift-set",1],
+["SS-SOAP-5","5 Goat Milk Soap Sampler Bars",1595,"goat-milk-soap-3-bar-set",5],
 ["SS-FIRM-6","6 oz Firming Complex",1499,"firming-complex-6oz",0],
 ["SS-FIRM-10","10 oz Firming Complex",2199,"firming-complex-10oz",0],
-["SS-LIPSEAL-6","6 Lip Seals Lip Balm Collection",1750,"lip-seal-6-pack",6],
+["SS-LIPSEAL-6","6 Lip Seals Lip Balm Collection",1525,"lip-seal-6-pack",6],
 ["SS-BODYWASH-16","16 oz Deep Hydration Body Wash",1595,"deep-hydration-body-wash-16oz",1]
 ].map(([sku,name,cents,slug,choices])=>({sku,name,cents,slug,choices}));
 const scents=["Birthday Cake","Banana Pudding","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla Swirl","Chocolate Crème Truffle","Cinnamon Apples","Cranberry Cheesecake","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Kiwi Watermelon","Lemon Meringue Pie","Mahogany Teakwood","Malibu Rum Cupcakes","Maple Pecan","Oatmeal Milk & Honey","Orange Chiffon Cake","Peaches & Cream","Raspberry Mimosa"];
 const lipSealFlavors=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla","Chocolate Truffle","Frosted Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
 const bodyWashScents=["Banana Pudding","Birthday Cake","Blueberry Pound Cake","Cherry Vanilla Swirl","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Oatmeal Milk & Honey","Orange Chiffon Cake","Peaches & Cream","Raspberry Mimosa"];
-const giftSetScents=["Cucumber Melon","Oatmeal Milk & Honey","Peaches & Cream","Blueberry Pound Cake"];
+const bodyWashBundleScents=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Caramel Nut Muffin","Cherry Vanilla Swirl","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Kiwi Watermelon","Lemon Meringue Pie","Mahogany Teakwood","Malibu Rum Cupcakes","Maple Cream","Oatmeal Milk & Honey","Orange Chiffon Cake","Peaches & Cream","Raspberry Mimosa"];
+const giftSetScents=["Cucumber Melon","Oatmeal Milk & Honey","Peaches & Cream","Blueberry Pound Cake","Cherry Vanilla Swirl"];
 const soapSamplerScents=["Banana Pudding","Birthday Cake","Black Cherry Merlot","Blueberry Pound Cake","Candy Cane","Caramel Nut Muffin","Cherry Vanilla Swirl","Chocolate Cream Truffle","Cinnamon Apples","Cucumber Melon","Fresh Clean Linen","Frosted Eucalyptus Mint","Grape Soda","Kiwi Watermelon","Lemon Meringue Pie","Malibu Rum Cupcakes","Maple Cream","Oatmeal Milk and Honey","Orange Chiffon Cake","Peaches and Cream","Raspberry Mimosa"];
 const hairScents=["Fresh Cotton","Velvet Cherry","Honey Silk","Cucumber Dew","Glacier Mint","Island Breeze"];
-const optionsFor=p=>p.sku==="SS-HAIR-3"?hairScents:p.sku==="SS-SOAP-5"?soapSamplerScents:p.sku==="SS-LIPSEAL-6"?lipSealFlavors:p.sku==="SS-BODYWASH-16"?bodyWashScents:p.sku==="SS-GIFT-COMPLETE"?giftSetScents:scents;
+const optionsFor=p=>p.sku==="SS-HAIR-3"?hairScents:p.sku==="SS-SOAP-5"?soapSamplerScents:p.sku==="SS-LIPSEAL-6"?lipSealFlavors:p.sku==="SS-BODYWASH-16"?bodyWashScents:p.sku==="SS-BODYWASH-3"||p.sku==="SS-BODYWASH-5"?bodyWashBundleScents:p.sku==="SS-GIFT-COMPLETE"?giftSetScents:p.sku==="SS-SECOND-6"?["Unscented",...scents]:scents;
 const money=n=>"$"+(n/100).toFixed(2);
 const giftBoxCents=700;
 const giftBoxCount=item=>item.sku==="SS-GIFT-COMPLETE"&&Number.isInteger(item.giftBoxQuantity)?Math.max(0,Math.min(item.quantity,item.giftBoxQuantity)):0;
 const itemCents=item=>catalog.find(p=>p.sku===item.sku).cents*item.quantity+giftBoxCents*giftBoxCount(item);
 const storage="skinsessed-cart-v1";
-const checkoutAttemptStorage="skinsessed-checkout-attempt-v1";
+const checkoutAttemptStorage="skinsessed-checkout-attempt-v2";
 const checkoutSucceeded=new URLSearchParams(location.search).get("checkout")==="success";
 // A completed Stripe redirect means this cart was purchased. Don't offer it for payment again.
 if(checkoutSucceeded){try{localStorage.removeItem(storage);localStorage.removeItem(checkoutAttemptStorage)}catch{}}
