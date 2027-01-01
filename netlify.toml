@@ -1,4 +1,5 @@
 [build]
+  command = "node scripts/generate-google-shopping-feed.cjs"
   publish = "."
 
 [functions]
